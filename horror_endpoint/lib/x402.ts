@@ -3,7 +3,6 @@ import { HTTPFacilitatorClient } from "@x402/core/http"
 import { ExactEvmScheme } from "@x402/evm/exact/server"
 import { builderCodeResourceServerExtension } from "@x402/extensions/builder-code"
 import { bazaarResourceServerExtension } from "@x402/extensions/bazaar"
-import { createFacilitatorConfig } from "@coinbase/x402"
 
 /**
  * Base mainnet network id (CAIP-2).
@@ -30,20 +29,12 @@ export const BUILDER_CODE = process.env.BUILDER_CODE || "bc_placeholder"
  */
 export const PRICE = "$0.25" as const
 
-if (!process.env.CDP_API_KEY_ID || !process.env.CDP_API_KEY_SECRET) {
-  // Surfaced at request time so the route returns a clear error instead of a cryptic auth failure.
-  console.error(
-    "[v0] Missing CDP_API_KEY_ID / CDP_API_KEY_SECRET — required for the CDP facilitator on Base mainnet.",
-  )
-}
-
 /**
- * The Coinbase CDP facilitator config (mainnet). It is authenticated with the
- * CDP API key pair and is what makes the endpoint discoverable through the Bazaar.
+ * PayAI facilitator endpoint used to verify and settle x402 payments.
  */
-const facilitatorConfig = createFacilitatorConfig(process.env.CDP_API_KEY_ID, process.env.CDP_API_KEY_SECRET)
-
-const facilitatorClient = new HTTPFacilitatorClient(facilitatorConfig)
+const facilitatorClient = new HTTPFacilitatorClient({
+  url: "https://facilitator.payai.network",
+})
 
 /**
  * Shared x402 resource server:
